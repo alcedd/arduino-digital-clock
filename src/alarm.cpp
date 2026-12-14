@@ -30,7 +30,11 @@ void Alarm::init(unsigned int hour, unsigned int minute, Days days) {
     assigned_time.init(hour, minute, 0, 0, 0, 0);
     if(!days.array) is_repeat = false;
     else {
-        for(int i = 0; i < days.count; i++) repeat[i] = days.array[i];
+        day_count = days.count;
+        for(int i = 0; i < days.count; i++) {
+            repeat[i] = days.array[i];
+            if(i == 6) repeat_every_day = true;
+        }
     }
 }
 

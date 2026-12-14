@@ -53,6 +53,8 @@ void loop() {
                     break;
     case TIMER_NAV: Gui::drawTimer(lcd);
                     break;
+    case ALARMS_NAV: Gui::drawAlarmsList(lcd);
+                     break;
   }
 
   alarmButton();

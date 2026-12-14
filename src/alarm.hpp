@@ -28,7 +28,9 @@ struct Alarm {
     Time assigned_time;
     bool is_repeat;
     bool deleted = false;
+    bool repeat_every_day = false;
     Day repeat[7];
+    unsigned int day_count;
     
     void init(unsigned int hour, unsigned int minute, Days days);
     bool checkAlarm(unsigned int current_hour, unsigned int current_minute, unsigned int current_second, unsigned int current_day);

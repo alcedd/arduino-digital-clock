@@ -355,18 +355,22 @@ void Gui::drawAlarm(LiquidCrystal_I2C& lcd) {
         else sunday.enabled = false;
         }
         else if(alarm_focus == SET_ALARM) {
-        for(auto day : days) {
-            if(day->enabled) {
-            repeat.array[repeat.count] = day->day;
-            repeat.count++;
+            for(auto day : days) {
+                if(day->enabled) {
+                repeat.array[repeat.count] = day->day;
+                repeat.count++;
+                }
             }
-        }
-        Alarm alarm;
-        alarm.init(hour, minute, repeat);
-        if(alarms.count < 10) {
-            alarms.array[alarms.count] = alarm;
-            alarms.count++;
-        } 
+            Alarm alarm;
+            alarm.init(hour, minute, repeat);
+            if(alarms.count < 10) {
+                alarms.array[alarms.count] = alarm;
+                alarms.count++;
+            } 
+            hour = 0;
+            minute = 0;
+            current_navig = MENU_NAV;   
+            lcd.clear();
         }
 
         confirm.pressed = true;
@@ -375,9 +379,114 @@ void Gui::drawAlarm(LiquidCrystal_I2C& lcd) {
 }
 
 void Gui::drawAlarmsList(LiquidCrystal_I2C& lcd) {
+    enum AlarmsList {ALARM_L, BACK_L};
+    static AlarmsList alarms_focus = BACK_L;
+    static unsigned int focused_alarm = 0;
+    static unsigned int place = 1;
 
+    lcd.setCursor(11, 0);
+    if(alarms_focus == BACK_L) lcd.print(">Back");
+    else lcd.print(" Back");
+
+    lcd.setCursor(0, 0);
+    if(alarms.count == 0) lcd.print("No Alarms");
+    else {
+        Alarm alarm = alarms.array[focused_alarm];
+        if(!alarm.deleted) {
+            char time[9];
+            lcd.setCursor(0, 0);
+            snprintf(time, 9, "%d.%02d:%02d", place, alarm.assigned_time.hour, alarm.assigned_time.minute);
+            lcd.print(time);
+            lcd.setCursor(0, 1);
+            if(!alarm.is_repeat) {
+                lcd.print("Rep: Never");
+            }
+            else {
+                if(alarm.repeat_every_day) lcd.print("Rep: Every Day");
+                else {
+                    lcd.print("Rep: ");
+
+                    for(unsigned int i = 0; i < alarm.day_count; i++) {
+                        lcd.setCursor(5 + 2 * i, 1);
+                        switch(alarm.repeat[i]) {
+                            case MONDAY: lcd.print("M");
+                                            break;
+                            case TUESDAY: lcd.print("T");
+                                            break;
+                            case WEDNESDAY: lcd.print("W");
+                                            break;
+                            case THURSDAY: lcd.print("T");
+                                            break;
+                            case FRIDAY: lcd.print("F");
+                                            break;
+                            case SATURDAY: lcd.print("S");
+                                            break;
+                            case SUNDAY: lcd.print("S");
+                                            break;
+                        }
+                    }
+                }
+            }
+        }
+        else {
+            lcd.setCursor(0, 0);
+            lcd.print("Not Active");
+        }
+    }
+
+    button_state = digitalRead(right.pin);
+    if(button_state == HIGH && !right.pressed) {
+        if(alarms_focus == ALARM_L) alarms_focus = BACK_L;
+        right.pressed = true;
+    }
+    else if(button_state == LOW && right.pressed) right.pressed = false;
+
+    button_state = digitalRead(left.pin);
+    if(button_state == HIGH && !left.pressed) {
+        if(alarms_focus == BACK_L) alarms_focus = ALARM_L;
+        left.pressed = true;
+    }
+    else if(button_state == LOW && left.pressed) left.pressed = false;
+
+    button_state = digitalRead(down.pin);
+    if(button_state == HIGH && !down.pressed) {
+        if(alarms_focus == ALARM_L && focused_alarm < alarms.count - 1) {
+            focused_alarm++;
+            if(alarms.array[focused_alarm].deleted) {
+                bool found = false;
+                for(unsigned int i = focused_alarm + 1; i < alarms.count; i++) {
+                    if(!alarms.array[focused_alarm].deleted) {
+                        focused_alarm = i;
+                        found = true;
+                        place++;
+                        break;
+                    }
+                }
+                if(!found) focused_alarm--;
+            }
+            else place++;
+        }
+        down.pressed = true;
+    }
+    else if(button_state == LOW && down.pressed) down.pressed = false;
+
+    button_state = digitalRead(confirm.pin);
+    if(button_state == HIGH && !confirm.pressed) {
+        if(alarms_focus == ALARM_L && focused_alarm > 0) {
+            focused_alarm--;
+            place--;
+        }
+        else if(alarms_focus == BACK_L) {
+            focused_alarm = 0;
+            place = 1;
+            current_navig = MENU_NAV;
+            lcd.clear();
+        }
+        confirm.pressed = true;
+    }
+    else if(button_state == LOW && confirm.pressed) confirm.pressed = false;
 }
 
 void Gui::drawTimer(LiquidCrystal_I2C& lcd) {
     
-}
+}  
