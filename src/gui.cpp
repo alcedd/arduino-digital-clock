@@ -369,6 +369,7 @@ void Gui::drawAlarm(LiquidCrystal_I2C& lcd) {
             } 
             hour = 0;
             minute = 0;
+            repeat.count = 0;
             current_navig = MENU_NAV;   
             lcd.clear();
         }
@@ -392,45 +393,37 @@ void Gui::drawAlarmsList(LiquidCrystal_I2C& lcd) {
     if(alarms.count == 0) lcd.print("No Alarms");
     else {
         Alarm alarm = alarms.array[focused_alarm];
-        if(!alarm.deleted) {
-            char time[9];
-            lcd.setCursor(0, 0);
-            snprintf(time, 9, "%d.%02d:%02d", place, alarm.assigned_time.hour, alarm.assigned_time.minute);
-            lcd.print(time);
-            lcd.setCursor(0, 1);
-            if(!alarm.is_repeat) {
-                lcd.print("Rep: Never");
-            }
-            else {
-                if(alarm.repeat_every_day) lcd.print("Rep: Every Day");
-                else {
-                    lcd.print("Rep: ");
+        char time[9];
+        lcd.setCursor(0, 0);
+        snprintf(time, 9, "%d.%02d:%02d", place, alarm.assigned_time.hour, alarm.assigned_time.minute);
+        lcd.print(time);
+        lcd.setCursor(0, 1);
+        if(alarm.days.count == 0) {
+            lcd.print("Rep: Never");
+        }
+        else if(alarm.days.count == 7) lcd.print("Rep: Every Day");
+        else {
+            lcd.print("Rep: ");
 
-                    for(unsigned int i = 0; i < alarm.day_count; i++) {
-                        lcd.setCursor(5 + 2 * i, 1);
-                        switch(alarm.repeat[i]) {
-                            case MONDAY: lcd.print("M");
-                                            break;
-                            case TUESDAY: lcd.print("T");
-                                            break;
-                            case WEDNESDAY: lcd.print("W");
-                                            break;
-                            case THURSDAY: lcd.print("T");
-                                            break;
-                            case FRIDAY: lcd.print("F");
-                                            break;
-                            case SATURDAY: lcd.print("S");
-                                            break;
-                            case SUNDAY: lcd.print("S");
-                                            break;
-                        }
-                    }
+            for(unsigned int i = 0; i < alarm.days.count; i++) {
+                lcd.setCursor(5 + 2 * i, 1);
+                switch(alarm.days.array[i]) {
+                    case MONDAY: lcd.print("M");
+                                    break;
+                    case TUESDAY: lcd.print("T");
+                                    break;
+                    case WEDNESDAY: lcd.print("W");
+                                    break;
+                    case THURSDAY: lcd.print("T");
+                                    break;
+                    case FRIDAY: lcd.print("F");
+                                    break;
+                    case SATURDAY: lcd.print("S");
+                                    break;
+                    case SUNDAY: lcd.print("S");
+                                    break;
                 }
             }
-        }
-        else {
-            lcd.setCursor(0, 0);
-            lcd.print("Not Active");
         }
     }
 
@@ -459,12 +452,16 @@ void Gui::drawAlarmsList(LiquidCrystal_I2C& lcd) {
                         focused_alarm = i;
                         found = true;
                         place++;
+                        lcd.clear();
                         break;
                     }
                 }
                 if(!found) focused_alarm--;
             }
-            else place++;
+            else {
+                place++;
+                lcd.clear();
+            }
         }
         down.pressed = true;
     }
@@ -475,6 +472,7 @@ void Gui::drawAlarmsList(LiquidCrystal_I2C& lcd) {
         if(alarms_focus == ALARM_L && focused_alarm > 0) {
             focused_alarm--;
             place--;
+            lcd.clear();
         }
         else if(alarms_focus == BACK_L) {
             focused_alarm = 0;
@@ -487,6 +485,27 @@ void Gui::drawAlarmsList(LiquidCrystal_I2C& lcd) {
     else if(button_state == LOW && confirm.pressed) confirm.pressed = false;
 }
 
-void Gui::drawTimer(LiquidCrystal_I2C& lcd) {
-    
+void Gui::drawTimer(LiquidCrystal_I2C& lcd, unsigned int current_day) {
+    char time[9];
+    snprintf(time, 9, "%02d:%02d", buzzing_alarm->assigned_time.hour, buzzing_alarm->assigned_time.minute);
+    lcd.setCursor(0, 0);
+    lcd.print(time);
+    lcd.setCursor(0, 1);
+    Day day = getDayEnum(current_day);
+    switch(day) {
+        case MONDAY: lcd.print("Monday");
+                     break;
+        case TUESDAY: lcd.print("Tuesday");
+                      break;
+        case WEDNESDAY: lcd.print("Wednesday");
+                        break;
+        case THURSDAY: lcd.print("Thursday");
+                       break;
+        case FRIDAY: lcd.print("Friday");
+                     break;
+        case SATURDAY: lcd.print("Saturday");
+                       break;
+        case SUNDAY: lcd.print("Sunday");
+                     break;
+    }
 }  

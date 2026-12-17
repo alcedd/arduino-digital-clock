@@ -5,7 +5,8 @@
 
 enum Menu {ALARM, TIMER, ALARMS, BACK};
 enum AlarmMenu {HOUR_ALARM, MINUTE_ALARM, DAYS_ALARM, MONDAY_ALARM, TUESDAY_ALARM, WEDNESDAY_ALARM, THURSDAY_ALARM, FRIDAY_ALARM, SATURDAY_ALARM, SUNDAY_ALARM, SET_ALARM, BACK_ALARM, SET_DAYS_ALARM};
-enum Navig {MENU_NAV, TIME_NAV, ALARM_NAV, TIMER_NAV, ALARMS_NAV};
+enum BuzzingMenu {BACK_B, DELAY_B};
+enum Navig {MENU_NAV, TIME_NAV, ALARM_NAV, TIMER_NAV, ALARMS_NAV, BUZZING_NAV};
 
 extern Navig current_navig;
 
@@ -35,4 +36,5 @@ namespace Gui {
     void drawAlarm(LiquidCrystal_I2C& lcd);
     void drawAlarmsList(LiquidCrystal_I2C& lcd);
     void drawTimer(LiquidCrystal_I2C& lcd);
+    void drawBuzzing(LiquidCrystal_I2C& lcd);
 }

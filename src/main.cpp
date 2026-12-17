@@ -13,8 +13,15 @@ RtcDS1302<ThreeWire> Rtc(wire);
 
 const int buzzer = 9;
 
-bool buzzing = false;
 RtcDateTime now;
+
+// void printAlarms() {
+//   for(size_t i = 0; i < alarms.count; i++) {
+//     Serial.print(alarms.array[i].assigned_time.hour);
+//     Serial.print(' ');
+//     Serial.println(alarms.array[i].assigned_time.minute);
+//   }
+// }
 
 void alarmButton() {
   button_state = digitalRead(confirm.pin);
@@ -59,13 +66,19 @@ void loop() {
 
   alarmButton();
 
+  //printAlarms();
+
   if(!buzzing) {
     for(size_t i = 0; i < alarms.count; i++) {
       if(!alarms.array[i].deleted) {
-        alarms.array[i].checkAlarm(now.Hour(), now.Minute(), now.Second(), now.Day());
+        if(alarms.array[i].checkAlarm(now.Hour(), now.Minute(), now.Second(), now.Day())) {
+          buzzing = true;
+          buzzing_alarm = &alarms.array[i];
+          break;
+        }
       }
     }
-    }
+  }
   else {
     ringAlarm();
   };
